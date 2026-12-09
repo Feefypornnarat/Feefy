@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Studio - เครื่องมือ PDF ออนไลน์</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #697386;
+      --primary: #5b5ce2;
+      --primary-dark: #4849bd;
+      --border: #e5e9f2;
+      --success: #16875d;
+      --danger: #c43d4f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 85% 10%, rgba(91, 92, 226, .09), transparent 24rem),
+        var(--bg);
+    }
+
+    button, input, select { font: inherit; }
+
+    .topbar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: white;
+      background: linear-gradient(145deg, #7778f5, #4d4ed1);
+      box-shadow: 0 8px 18px rgba(91, 92, 226, .22);
+    }
+
+    .topbar-note {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+
+    .intro {
+      margin-bottom: 28px;
+    }
+
+    .intro h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 42px);
+      letter-spacing: -1.5px;
+    }
+
+    .intro p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tool-tab {
+      min-height: 82px;
+      padding: 14px 10px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+      background: var(--panel);
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .tool-tab:hover {
+      transform: translateY(-2px);
+      border-color: #bbbdfa;
+      box-shadow: 0 8px 22px rgba(40, 47, 79, .07);
+    }
+
+    .tool-tab.active {
+      color: white;
+      border-color: var(--primary);
+      background: var(--primary);
+      box-shadow: 0 10px 24px rgba(91, 92, 226, .23);
+    }
+
+    .tool-icon {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 22px;
+    }
+
+    .tool-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .workspace {
+      min-height: 420px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 18px 50px rgba(40, 47, 79, .08);
+    }
+
+    .drop-zone {
+      display: grid;
+      place-items: center;
+      min-height: 420px;
+      margin: 18px;
+      padding: 32px;
+      border: 2px dashed #ccd3e3;
+      border-radius: 16px;
+      text-align: center;
+      background: #fafbfe;
+      transition: .18s ease;
+    }
+
+    .drop-zone.dragging {
+      border-color: var(--primary);
+      background: #f3f3ff;
+    }
+
+    .drop-content {
+      max-width: 480px;
+    }
+
+    .drop-icon {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border-radius: 18px;
+      color: var(--primary);
+      background: #ededff;
+      font-size: 30px;
+    }
+
+    .drop-content h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .drop-content p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .file-input { display: none; }
+
+    .primary-btn, .secondary-btn {
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 800;
+      transition: .15s ease;
+    }
+
+    .primary-btn {
+      min-height: 48px;
+      padding: 0 22px;
+      color: white;
+      background: var(--primary);
+    }
+
+    .primary-btn:hover { background: var(--primary-dark); }
+    .primary-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    .secondary-btn {
+      padding: 10px 14px;
+      color: var(--muted);
+      background: #eef1f6;
+    }
+
+    .options {
+      padding: 24px;
+      border-left: 1px solid var(--border);
+      background: #fcfdff;
+    }
+
+    .options h3 {
+      margin: 0 0 18px;
+      font-size: 16px;
+    }
+
+    .option-group {
+      margin-bottom: 18px;
+    }
+
+    .option-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .option-group input, .option-group select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--ink);
+      background: white;
+      outline: none;
+    }
+
+    .option-group input:focus, .option-group select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(91, 92, 226, .1);
+    }
+
+    .file-list {
+      max-height: 150px;
+      overflow-y: auto;
+      margin: 12px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .file-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .file-list li span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status {
+      min-height: 20px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status.success { color: var(--success); }
+    .status.error { color: var(--danger); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .tools { grid-template-columns: repeat(3, 1fr); }
+      .workspace { grid-template-columns: 1fr; }
+      .options { border-left: 0; border-top: 1px solid var(--border); }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { height: 64px; padding: 0 16px; }
+      .topbar-note { display: none; }
+      .layout { padding: 24px 12px 40px; }
+      .tools { grid-template-columns: repeat(2, 1fr); }
+      .tool-tab { min-height: 76px; }
+      .drop-zone { margin: 10px; min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">PDF</span>
+      <span>PDF Studio</span>
+    </div>
+    <span class="topbar-note">ประมวลผลในเครื่องของคุณ · ไม่อัปโหลดไฟล์</span>
+  </header>
+
+  <main class="layout">
+    <section class="intro">
+      <h1>เครื่องมือ PDF ออนไลน์</h1>
+      <p>แก้ไขจัดการไฟล์ PDF ได้ครบในหน้าเดียว ทำงานผ่าน CDN และเบราว์เซอร์</p>
+    </section>
+
+    <nav class="tools" aria-label="เครื่องมือ PDF">
+      <button class="tool-tab active" data-tool="merge">
+        <span class="tool-icon">⊕</span><span class="tool-name">รวม PDF</span>
+      </button>
+      <button class="tool-tab" data-tool="split">
+        <span class="tool-icon">◫</span><span class="tool-name">แยกหน้า</span>
+      </button>
+      <button class="tool-tab" data-tool="rotate">
+        <span class="tool-icon">↻</span><span class="tool-name">หมุน PDF</span>
+      </button>
+      <button class="tool-tab" data-tool="images-to-pdf">
+        <span class="tool-icon">▧</span><span class="tool-name">รูป → PDF</span>
+      </button>
+      <button class="tool-tab" data-tool="pdf-to-images">
+        <span class="tool-icon">⛶</span><span class="tool-name">PDF → รูป</span>
+      </button>
+    </nav>
+
+    <section class="workspace">
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-content">
+          <div class="drop-icon" id="dropIcon">⊕</div>
+          <h2 id="dropTitle">เลือกไฟล์ PDF</h2>
+          <p id="dropDescription">ลากไฟล์มาวางที่นี่ หรือเลือกไฟล์จากอุปกรณ์</p>
+          <button class="primary-btn" id="selectButton" type="button">เลือกไฟล์</button>
+          <input class="file-input" id="fileInput" type="file" accept=".pdf,application/pdf" multiple>
+        </div>
+      </div>
+
+      <aside class="options">
+        <h3>ตัวเลือก</h3>
+        <ul class="file-list" id="fileList"></ul>
+
+        <div class="option-group" id="pageRangeGroup">
+          <label for="pageRange">หน้าที่ต้องการ (เช่น 1-3,5)</label>
+          <input id="pageRange" type="text" placeholder="1-3,5">
+        </div>
+
+        <div class="option-group hidden" id="rotationGroup">
+          <label for="rotation">มุมหมุน</label>
+          <select id="rotation">
+            <option value="90">90° ตามเข็มนาฬิกา</option>
+            <option value="180">180°</option>
+            <option value="270">270° ตามเข็มนาฬิกา</option>
+          </select>
+        </div>
+
+        <div class="option-group hidden" id="imageFormatGroup">
+          <label for="imageFormat">รูปแบบไฟล์รูปภาพ</label>
+          <select id="imageFormat">
+            <option value="png">PNG</option>
+            <option value="jpeg">JPEG</option>
+          </select>
+        </div>
+
+        <button class="primary-btn" id="processButton" type="button" disabled>ดำเนินการ</button>
+        <div class="status" id="status" aria-live="polite"></div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+
+    const { PDFDocument, degrees } = PDFLib;
+    let activeTool = "merge";
+    let selectedFiles = [];
+
+    const toolConfig = {
+      merge: {
+        title: "เลือกไฟล์ PDF",
+        description: "เลือกอย่างน้อย 2 ไฟล์เพื่อรวมเป็นหนึ่งไฟล์",
+        icon: "⊕",
+        accept: ".pdf,application/pdf",
+        multiple: true
+      },
+      split: {
+        title: "เลือก PDF ที่ต้องการแยกหน้า",
+        description: "ระบุหมายเลขหน้าที่ต้องการในตัวเลือกด้านขวา",
+        icon: "◫",
+        accept: ".pdf,application/pdf",
+        multiple: false
+      },
+      rotate: {
+        title: "เลือก PDF ที่ต้องการหมุน",
+        description: "หมุนทุกหน้าตามมุมที่เลือก",
+        icon: "↻",
+        accept: ".pdf,application/pdf",
+        multiple: false
+      },
+      "images-to-pdf": {
+        title: "เลือกรูปภาพ",
+        description: "รองรับ JPG และ PNG แต่ละรูปจะกลายเป็น 1 หน้า",
+        icon: "▧",
+        accept: "image/jpeg,image/png",
+        multiple: true
+      },
+      "pdf-to-images": {
+        title: "เลือกไฟล์ PDF",
+        description: "ส่งออกหน้าต่างๆ เป็นไฟล์ PNG หรือ JPEG",
+        icon: "⛶",
+        accept: ".pdf,application/pdf",
+        multiple: false
+      }
+    };
+
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const selectButton = document.getElementById("selectButton");
+    const processButton = document.getElementById("processButton");
+    const fileList = document.getElementById("fileList");
+    const status = document.getElementById("status");
+    const pageRangeGroup = document.getElementById("pageRangeGroup");
+    const rotationGroup = document.getElementById("rotationGroup");
+    const imageFormatGroup = document.getElementById("imageFormatGroup");
+
+    function setStatus(message, type = "") {
+      status.textContent = message;
+      status.className = `status ${type}`.trim();
+    }
+
+    function downloadBlob(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderFiles() {
+      fileList.innerHTML = "";
+      selectedFiles.forEach((file) => {
+        const li = document.createElement("li");
+        const name = document.createElement("span");
+        const size = document.createElement("span");
+        name.textContent = file.name;
+        size.textContent = formatBytes(file.size);
+        li.append(name, size);
+        fileList.appendChild(li);
+      });
+
+      const needMultiple = activeTool === "merge" || activeTool === "images-to-pdf";
+      const minimum = needMultiple ? 2 : 1;
+      processButton.disabled = selectedFiles.length < minimum;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 KB";
+      const units = ["B", "KB", "MB", "GB"];
+      const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return `${(bytes / 1024 ** index).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
+    }
+
+    function setFiles(files) {
+      selectedFiles = Array.from(files);
+      renderFiles();
+      setStatus(selectedFiles.length ? `${selectedFiles.length} ไฟล์ถูกเลือก` : "");
+    }
+
+    function selectTool(tool) {
+      activeTool = tool;
+      selectedFiles = [];
+      fileInput.value = "";
+      const config = toolConfig[tool];
+
+      document.querySelectorAll(".tool-tab").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.tool === tool);
+      });
+
+      document.getElementById("dropTitle").textContent = config.title;
+      document.getElementById("dropDescription").textContent = config.description;
+      document.getElementById("dropIcon").textContent = config.icon;
+      fileInput.accept = config.accept;
+      fileInput.multiple = config.multiple;
+      pageRangeGroup.classList.toggle("hidden", tool !== "split" && tool !== "pdf-to-images");
+      rotationGroup.classList.toggle("hidden", tool !== "rotate");
+      imageFormatGroup.classList.toggle("hidden", tool !== "pdf-to-images");
+      renderFiles();
+      setStatus("");
+    }
+
+    document.querySelectorAll(".tool-tab").forEach((tab) => {
+      tab.addEventListener("click", () => selectTool(tab.dataset.tool));
+    });
+
+    selectButton.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => setFiles(fileInput.files));
+
+    ["dragenter", "dragover"].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropZone.classList.add("dragging");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropZone.classList.remove("dragging");
+      });
+    });
+
+    dropZone.addEventListener("drop", (event) => setFiles(event.dataTransfer.files));
+
+    function parsePageRange(value, pageCount) {
+      const text = value.trim();
+      if (!text) return null;
+      const pages = new Set();
+
+      for (const part of text.split(",")) {
+        const range = part.trim();
+        if (/^\d+$/.test(range)) {
+          const page = Number(range);
+          if (page >= 1 && page <= pageCount) pages.add(page - 1);
+          continue;
+        }
+
+        const match = range.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (match) {
+          const start = Math.max(1, Number(match[1]));
+          const end = Math.min(pageCount, Number(match[2]));
+          for (let page = start; page <= end; page++) pages.add(page - 1);
+        }
+      }
+      return Array.from(pages).sort((a, b) => a - b);
+    }
+
+    async function mergePdf() {
+      const output = await PDFDocument.create();
+      for (const file of selectedFiles) {
+        const source = await PDFDocument.load(await file.arrayBuffer());
+        const pages = await output.copyPages(source, source.getPageIndices());
+        pages.forEach((page) => output.addPage(page));
+      }
+      downloadBlob(new Blob([await output.save()], { type: "application/pdf" }), "merged.pdf");
+    }
+
+    async function splitPdf() {
+      const source = await PDFDocument.load(await selectedFiles[0].arrayBuffer());
+      const selected = parsePageRange(document.getElementById("pageRange").value, source.getPageCount());
+      if (!selected || !selected.length) throw new Error("กรุณาระบุหมายเลขหน้าที่ถูกต้อง");
+
+      const output = await PDFDocument.create();
+      const pages = await output.copyPages(source, selected);
+      pages.forEach((page) => output.addPage(page));
+      downloadBlob(new Blob([await output.save()], { type: "application/pdf" }), "extracted-pages.pdf");
+    }
+
+    async function rotatePdf() {
+      const source = await PDFDocument.load(await selectedFiles[0].arrayBuffer());
+      const angle = Number(document.getElementById("rotation").value);
+      source.getPages().forEach((page) => {
+        page.setRotation(degrees(page.getRotation().angle + angle));
+      });
+      downloadBlob(new Blob([await source.save()], { type: "application/pdf" }), "rotated.pdf");
+    }
+
+    async function imagesToPdf() {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: "pt", format: "a4" });
+
+      for (let index = 0; index < selectedFiles.length; index++) {
+        if (index > 0) pdf.addPage();
+        const file = selectedFiles[index];
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const image = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = dataUrl;
+        });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const scale = Math.min((pageWidth - 40) / image.width, (pageHeight - 40) / image.height);
+        const width = image.width * scale;
+        const height = image.height * scale;
+        const format = file.type === "image/png" ? "PNG" : "JPEG";
+        pdf.addImage(dataUrl, format, (pageWidth - width) / 2, (pageHeight - height) / 2, width, height);
+      }
+
+      pdf.save("images.pdf");
+    }
+
+    async function pdfToImages() {
+      const bytes = await selectedFiles[0].arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+      const format = document.getElementById("imageFormat").value;
+      const rangeText = document.getElementById("pageRange").value;
+      const pages = parsePageRange(rangeText, pdf.numPages) || pdf.getPage ? Array.from({ length: pdf.numPages }, (_, i) => i) : [];
+      if (!pages.length) throw new Error("กรุณาระบุหมายเลขหน้าที่ถูกต้อง");
+
+      for (const pageIndex of pages) {
+        const page = await pdf.getPage(pageIndex + 1);
+        const viewport = page.getViewport({ scale: 1.5 });
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: context, viewport }).promise;
+        const mime = format === "png" ? "image/png" : "image/jpeg";
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, mime, 0.92));
+        downloadBlob(blob, `page-${String(pageIndex + 1).padStart(3, "0")}.${format}`);
+      }
+    }
+
+    processButton.addEventListener("click", async () => {
+      if (!selectedFiles.length) return;
+      processButton.disabled = true;
+      setStatus("กำลังประมวลผล...");
+
+      try {
+        if (activeTool === "merge") await mergePdf();
+        if (activeTool === "split") await splitPdf();
+        if (activeTool === "rotate") await rotatePdf();
+        if (activeTool === "images-to-pdf") await imagesToPdf();
+        if (activeTool === "pdf-to-images") await pdfToImages();
+        setStatus("เสร็จสิ้น! ดาวน์โหลดไฟล์แล้ว", "success");
+      } catch (error) {
+        console.error(error);
+        setStatus(error.message || "ไม่สามารถประมวลผลไฟล์ได้", "error");
+      } finally {
+        renderFiles();
+      }
+    });
+
+    selectTool("merge");
+  </script>
+</body>
+</html>
